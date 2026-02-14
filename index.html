@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <title>NanimeX</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">NX</div>
+            <div class="splash-text">NanimeX</div>
+            <div class="splash-loader"></div>
+        </div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="screen hidden">
+        <div class="auth-container">
+            <div class="auth-logo">NanimeX</div>
+            <div class="auth-subtitle">Nonton anime tanpa ribet</div>
+            
+            <div class="auth-form">
+                <button id="google-login-btn" class="google-btn">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                    <span>Masuk dengan Google</span>
+                </button>
+                
+                <div class="auth-divider">
+                    <span>atau</span>
+                </div>
+
+                <input type="email" id="email-input" placeholder="Email" class="auth-input">
+                <input type="password" id="password-input" placeholder="Password" class="auth-input">
+                
+                <button id="email-login-btn" class="auth-btn primary">Masuk</button>
+                <button id="register-btn" class="auth-btn secondary">Daftar</button>
+            </div>
+            
+            <div id="auth-error" class="auth-error"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="screen hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-title">NanimeX</div>
+            <div class="header-actions">
+                <button class="icon-btn" id="search-btn">🔍</button>
+                <button class="icon-btn" id="notif-btn">🔔</button>
+                <div class="avatar-small" id="header-avatar"></div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="main-content" id="main-content">
+            <!-- Home -->
+            <div id="home-view" class="view active">
+                <div class="event-banner">
+                    <div class="event-content">
+                        <div class="event-tag">Event</div>
+                        <h2>Winter Anime 2024</h2>
+                        <p>Nonton dan dapatkan 2x koin!</p>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h3>Terbaru</h3>
+                        <button class="see-all">Lihat Semua</button>
+                    </div>
+                    <div class="anime-grid" id="latest-anime">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-header">
+                        <h3>Populer</h3>
+                        <button class="see-all">Lihat Semua</button>
+                    </div>
+                    <div class="anime-grid" id="popular-anime">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div id="search-view" class="view">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Cari anime...">
+                </div>
+                <div class="search-results" id="search-results"></div>
+            </div>
+
+            <!-- Feed -->
+            <div id="feed-view" class="view">
+                <div class="feed-header">Komunitas</div>
+                <div id="feed-posts"></div>
+            </div>
+
+            <!-- Profile -->
+            <div id="profile-view" class="view">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar"></div>
+                    <div class="profile-info">
+                        <h3 id="profile-name">User</h3>
+                        <p id="profile-email">email@example.com</p>
+                        <div class="profile-level">
+                            <span class="level-badge" id="user-level">Lv. 1</span>
+                            <div class="xp-bar">
+                                <div class="xp-fill" id="xp-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="balance-card">
+                    <div class="balance-label">Saldo</div>
+                    <div class="balance-amount" id="user-balance">Rp 0</div>
+                    <button class="topup-btn" id="topup-btn">+ Top Up</button>
+                </div>
+
+                <div class="menu-list">
+                    <button class="menu-item" data-view="history">📺 Riwayat</button>
+                    <button class="menu-item" data-view="favorites">❤️ Favorit</button>
+                    <button class="menu-item" data-view="settings">⚙️ Pengaturan</button>
+                    <button class="menu-item danger" id="logout-btn">🚪 Keluar</button>
+                </div>
+            </div>
+
+            <!-- Owner Panel -->
+            <div id="owner-view" class="view">
+                <div class="owner-header">
+                    <h3>👑 Owner Panel</h3>
+                </div>
+                <div class="owner-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-users">0</div>
+                        <div class="stat-label">Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-anime">0</div>
+                        <div class="stat-label">Anime</div>
+                    </div>
+                </div>
+                <div class="owner-menu">
+                    <button class="owner-btn" id="upload-anime-btn">📤 Upload Anime</button>
+                    <button class="owner-btn" id="manage-events-btn">🎉 Manage Events</button>
+                    <button class="owner-btn" id="broadcast-btn">📢 Broadcast</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Tab Bar -->
+        <nav class="tab-bar" id="tab-bar">
+            <button class="tab-item active" data-view="home">
+                <span class="tab-icon">🏠</span>
+                <span class="tab-label">Beranda</span>
+            </button>
+            <button class="tab-item" data-view="search">
+                <span class="tab-icon">🔍</span>
+                <span class="tab-label">Cari</span>
+            </button>
+            <button class="tab-item" data-view="feed">
+                <span class="tab-icon">💬</span>
+                <span class="tab-label">Feed</span>
+            </button>
+            <button class="tab-item" data-view="profile">
+                <span class="tab-icon">👤</span>
+                <span class="tab-label">Profil</span>
+            </button>
+            <button class="tab-item owner-tab hidden" data-view="owner">
+                <span class="tab-icon">👑</span>
+                <span class="tab-label">Admin</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
